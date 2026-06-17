@@ -234,7 +234,28 @@ export function useGame() {
       turn_number:        0,
     }
     await sb.from('game_states').update(newGs).eq('room_id', roomId())
-    await sb.from('rooms').update({ status: 'playing' }).eq('id', roomId())
+await sb.from('rooms').update({ status: 'playing' }).eq('id', roomId())
+
+const { data: freshGs } = await sb
+  .from('game_states')
+  .select('*')
+  .eq('room_id', roomId())
+  .single()
+
+if (freshGs) {
+  store.setGs(freshGs as GameStateRow)
+}
+
+const { data: freshPlayers } = await sb
+  .from('players')
+  .select('*')
+  .eq('room_id', roomId())
+
+if (freshPlayers) {
+  store.setPlayers(freshPlayers as PlayerRow[])
+}
+
+store.setTurns([])
 
     store.setTurns([])
   }, [store])
